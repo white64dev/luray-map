@@ -366,8 +366,9 @@ function showStop() {
   $('#dots').innerHTML = STOPS.map((s) => `<li class="${state.visited.has(s.id) ? 'on' : ''}"></li>`).join('');
 }
 let lineIndex = 0;
-function showStrolling() {
+function showStrolling(keepLine) {
   $('#stopInfo').hidden = true; $('#strolling').hidden = false;
+  if (keepLine) return;
   const line = $('#strollLine');
   line.textContent = STROLL_LINES[lineIndex++ % STROLL_LINES.length];
   line.style.animation = 'none'; void line.offsetWidth; line.style.animation = '';
@@ -413,8 +414,22 @@ function start() {
   $('#intro').classList.add('gone');
   $('#card').hidden = false;
   state.visited.add('welcome'); state.mode = 'idle'; state.wave = performance.now();
-  showStop(); renderMarkers();
+  fitCard(); renderMarkers();
 }
+// The camera frames the map above the card, so a card that changes height makes the map
+// zoom and shift. Size the card once to fit its tallest stop and hold it there.
+function fitCard() {
+  const card = $('#card'), keep = state.stopIndex;
+  if (card.hidden) return;
+  card.style.minHeight = '';
+  let tallest = 0;
+  STOPS.forEach((_, i) => { state.stopIndex = i; showStop(); tallest = Math.max(tallest, card.offsetHeight); });
+  state.stopIndex = keep;
+  card.style.minHeight = tallest + 'px';
+  if (state.mode === 'walking') showStrolling(true); else showStop();
+}
+addEventListener('resize', fitCard);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitCard);
 function next() {
   if (state.mode !== 'idle') return;
   if (state.stopIndex === STOPS.length - 1) { window.open('https://luraycaverns.com/tickets/', '_blank', 'noopener'); return; }

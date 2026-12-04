@@ -78,7 +78,8 @@ button:disabled { opacity: .3; cursor: default; }
 #card { position: absolute; left: 0; right: 0; bottom: 0; background: var(--paper);
   border-top: 1.5px solid var(--ink); border-radius: 18px 18px 0 0;
   padding: 14px 18px calc(16px + env(safe-area-inset-bottom)); min-height: 9.5rem;
-  box-shadow: 0 -8px 30px rgba(46, 36, 25, .12); }
+  box-shadow: 0 -8px 30px rgba(46, 36, 25, .12);
+  display: flex; flex-direction: column; }
 #card[hidden], #strolling[hidden], #stopInfo[hidden] { display: none; }
 #dots { list-style: none; display: flex; gap: 6px; padding: 0; margin: 0 0 10px; }
 #dots li { flex: 1; height: 3px; border-radius: 2px; background: rgba(46, 36, 25, .18); }
@@ -93,7 +94,7 @@ h2 { font: 700 1.9rem/1 "Barlow Condensed", sans-serif; text-transform: uppercas
 .actions #more { flex: 1; background: none; color: var(--ink); }
 .actions #next { flex: 1.4; }
 
-#strolling { text-align: center; padding: 14px 0 4px; }
+#strolling { text-align: center; padding: 14px 0 4px; margin: auto 0; }
 #strollLine { font: 500 1.35rem/1.25 "Barlow Condensed", sans-serif; margin: 0 0 14px; min-height: 3.4rem;
   animation: fadein 1.2s both; }
 #skip { background: none; color: var(--ink); border-color: rgba(46, 36, 25, .35); font-weight: 600; font-size: 13px; padding: 8px 14px; }
