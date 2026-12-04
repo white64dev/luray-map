@@ -1,0 +1,105 @@
+:root {
+  --paper: #f8eed2;
+  --ink: #2e2419;
+  --rust: #c8643c;
+  --moss: #5d7a4a;
+  --card-h: 0px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--paper); color: var(--ink);
+  font-family: Barlow, system-ui, sans-serif; overscroll-behavior: none; }
+#app { position: fixed; inset: 0; overflow: hidden; }
+
+/* ---------- map ---------- */
+#stage { position: absolute; inset: 0; overflow: hidden; background: var(--paper); touch-action: none; }
+#world { position: absolute; left: 0; top: 0; width: 2000px; height: 1002px;
+  transform-origin: 0 0; will-change: transform; }
+#map { display: block; width: 2000px; height: 1002px; user-select: none; -webkit-user-drag: none; }
+#overlay { position: absolute; inset: 0; width: 2000px; height: 1002px; overflow: visible; }
+
+#walker path, #walker circle { stroke-linecap: round; stroke-linejoin: round; }
+#walker .ground path { fill: none; stroke: #4b3b2b; stroke-width: .7; opacity: .45; }
+#walker .gap * { fill: #f6ead0; stroke: #f6ead0; stroke-width: 3.2; opacity: .85; }
+#walker .leg { fill: none; stroke: #4b3b2b; stroke-width: 1.5; }
+#walker .arm { fill: none; stroke: #4b3b2b; stroke-width: 1.05; }
+#walker .coat { fill: #7fa3ad; stroke: #4b3b2b; stroke-width: .8; }
+#walker .hatch { fill: none; stroke: #4b3b2b; stroke-width: .5; opacity: .7; }
+#walker .face { fill: #f1dcc0; stroke: #4b3b2b; stroke-width: .8; }
+#walker { cursor: pointer; }
+#props .p-ink { fill: none; stroke: #4b3b2b; stroke-width: .9; }
+#props .p-gap { fill: none; stroke: #f6ead0; stroke-width: 2.6; opacity: .85; }
+#props .p-fill { fill: #4b3b2b; stroke: #4b3b2b; stroke-width: .7; }
+#props .p-gem { fill: #a9d6d8; stroke: #4b3b2b; stroke-width: .6; }
+#walker .hat { fill: #e3c98f; stroke: #4b3b2b; stroke-width: .8; }
+.print { fill: #4b3b2b; opacity: 0; animation: print 9s linear both; }
+@keyframes print { 0% { opacity: 0; } 4% { opacity: .5; } 60% { opacity: .35; } 100% { opacity: 0; } }
+
+.marker { cursor: pointer; }
+.marker rect { fill: var(--paper); stroke: var(--ink); stroke-width: 1.2; }
+.marker text { font: 600 13px "Barlow Condensed", sans-serif; letter-spacing: .08em; text-transform: uppercase;
+  fill: var(--ink); text-anchor: middle; dominant-baseline: central; }
+.marker line { stroke: var(--ink); stroke-width: 1.2; }
+.marker circle { fill: var(--rust); stroke: var(--paper); stroke-width: 1.5; }
+.marker.current rect { fill: var(--ink); }
+.marker.current text { fill: var(--paper); }
+.marker.visited circle { fill: var(--moss); }
+
+#debug line { stroke: #d0f; stroke-width: 2; opacity: .7; }
+#debug circle { fill: #d0f; }
+#debug line.grid { stroke: #06c; stroke-width: .3; opacity: .35; }
+#debug line.grid.major { stroke-width: .7; opacity: .6; }
+#debug text.gridlabel { font: 7px monospace; fill: #036; }
+body.calib #card, body.calib #topbar, body.calib #markers, body.calib #intro { display: none; }
+#debug text { font: 11px monospace; fill: #606; }
+
+/* ---------- chrome ---------- */
+#topbar { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; align-items: center;
+  padding: calc(10px + env(safe-area-inset-top)) 14px 10px; pointer-events: none;
+  background: linear-gradient(rgba(248, 238, 210, .92), rgba(248, 238, 210, 0)); }
+.brand { font: 700 15px "Barlow Condensed", sans-serif; letter-spacing: .14em; text-transform: uppercase; }
+.brand i { font-style: normal; font-weight: 500; opacity: .7; margin-left: .4em; }
+.tickets { pointer-events: auto; font: 700 14px "Barlow Condensed", sans-serif; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--paper); background: var(--rust); padding: 9px 14px; border-radius: 999px; text-decoration: none; }
+
+#intro { position: absolute; inset: 0; display: grid; place-items: end center;
+  background: linear-gradient(rgba(248, 238, 210, 0) 30%, rgba(248, 238, 210, .96) 68%);
+  padding: 24px 24px calc(40px + env(safe-area-inset-bottom)); transition: opacity .9s; }
+#intro.gone { opacity: 0; pointer-events: none; }
+.intro-inner { max-width: 26rem; text-align: center; }
+.eyebrow { font: 600 13px "Barlow Condensed", sans-serif; letter-spacing: .2em; text-transform: uppercase; margin: 0 0 6px; color: var(--rust); }
+h1 { font: 700 clamp(2.4rem, 10vw, 3.6rem)/.95 "Barlow Condensed", sans-serif; margin: 0 0 12px; text-transform: uppercase; }
+.intro-inner p { margin: 0 0 20px; font-size: 1.05rem; line-height: 1.45; }
+
+button, .actions a { font: 700 15px "Barlow Condensed", sans-serif; letter-spacing: .1em; text-transform: uppercase;
+  border: 1.5px solid var(--ink); border-radius: 999px; padding: 12px 18px; background: var(--ink); color: var(--paper);
+  cursor: pointer; text-decoration: none; text-align: center; }
+button:disabled { opacity: .3; cursor: default; }
+
+#card { position: absolute; left: 0; right: 0; bottom: 0; background: var(--paper);
+  border-top: 1.5px solid var(--ink); border-radius: 18px 18px 0 0;
+  padding: 14px 18px calc(16px + env(safe-area-inset-bottom)); min-height: 9.5rem;
+  box-shadow: 0 -8px 30px rgba(46, 36, 25, .12); }
+#card[hidden], #strolling[hidden], #stopInfo[hidden] { display: none; }
+#dots { list-style: none; display: flex; gap: 6px; padding: 0; margin: 0 0 10px; }
+#dots li { flex: 1; height: 3px; border-radius: 2px; background: rgba(46, 36, 25, .18); }
+#dots li.on { background: var(--ink); }
+.badge { display: inline-block; margin: 0 0 4px; font: 600 12px "Barlow Condensed", sans-serif; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--moss); }
+.badge.extra { color: var(--rust); }
+h2 { font: 700 1.9rem/1 "Barlow Condensed", sans-serif; text-transform: uppercase; margin: 0 0 8px; }
+#stopBlurb { margin: 0 0 14px; line-height: 1.45; font-size: 1rem; }
+.actions { display: flex; gap: 8px; }
+.actions #prev { flex: 0 0 auto; background: none; color: var(--ink); }
+.actions #more { flex: 1; background: none; color: var(--ink); }
+.actions #next { flex: 1.4; }
+
+#strolling { text-align: center; padding: 14px 0 4px; }
+#strollLine { font: 500 1.35rem/1.25 "Barlow Condensed", sans-serif; margin: 0 0 14px; min-height: 3.4rem;
+  animation: fadein 1.2s both; }
+#skip { background: none; color: var(--ink); border-color: rgba(46, 36, 25, .35); font-weight: 600; font-size: 13px; padding: 8px 14px; }
+@keyframes fadein { from { opacity: 0; transform: translateY(6px); } }
+
+@media (min-width: 760px) {
+  #card { left: 24px; right: auto; bottom: 24px; width: 380px; border: 1.5px solid var(--ink); border-radius: 18px; }
+  #intro { place-items: center; background: rgba(248, 238, 210, .82); }
+}

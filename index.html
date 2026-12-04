@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Luray Caverns — Take the long way round (prototype)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+  <section id="stage" aria-label="Illustrated map of the Luray Caverns grounds">
+    <div id="world">
+      <img id="map" src="map.webp" alt="" draggable="false">
+      <svg id="overlay" xmlns="http://www.w3.org/2000/svg">
+        <g id="debug"></g>
+        <g id="markers"></g>
+        <defs>
+          <filter id="handDrawn" x="-12" y="-36" width="24" height="44" filterUnits="userSpaceOnUse">
+            <feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="1" seed="7" result="n"/>
+            <feDisplacementMap in="SourceGraphic" in2="n" scale=".9" xChannelSelector="R" yChannelSelector="G"/>
+          </filter>
+        </defs>
+        <g id="trail"></g>
+        <g id="walker"></g>
+      </svg>
+    </div>
+  </section>
+
+  <header id="topbar">
+    <span class="brand">Luray Caverns <i>above ground</i></span>
+    <a class="tickets" href="https://luraycaverns.com/tickets/" target="_blank" rel="noopener">Buy tickets</a>
+  </header>
+
+  <section id="intro">
+    <div class="intro-inner">
+      <p class="eyebrow">Luray Caverns</p>
+      <h1>Take the long way round.</h1>
+      <p>There is a whole day waiting above the caverns. Wander it at walking pace.</p>
+      <button id="start" type="button">Start strolling</button>
+    </div>
+  </section>
+
+  <section id="card" aria-live="polite" hidden>
+    <div id="strolling" hidden>
+      <p id="strollLine"></p>
+      <button id="skip" type="button">In a hurry? Skip ahead</button>
+    </div>
+    <div id="stopInfo">
+      <ol id="dots" aria-label="Stops"></ol>
+      <p id="badge" class="badge"></p>
+      <h2 id="stopName"></h2>
+      <p id="stopBlurb"></p>
+      <div class="actions">
+        <button id="prev" type="button" aria-label="Previous stop">←</button>
+        <a id="more" target="_blank" rel="noopener">Learn more</a>
+        <button id="next" type="button">Walk on →</button>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
