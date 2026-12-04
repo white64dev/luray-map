@@ -58,7 +58,7 @@ const STOPS = [
     blurb: 'A 19th-century farming community of restored buildings, with the Luray Valley Museum, the Heartpine Café and a vineyard.' },
   { id: 'sluice', egg: 'gem', name: 'Gem Sluice', label: [0, -64], tag: 'extra', slug: 'gem-sluice/',
     blurb: 'The Stonyman Mining Co, a working mining station. Pan for gems at whatever speed the water runs.' },
-  { id: 'tower', egg: 'bells', name: 'Singing Tower', label: [112, -150], tag: 'none', badge: 'Across the road', slug: 'singing-tower/',
+  { id: 'tower', egg: 'bells', name: 'Singing Tower', label: [112, -180], look: [46, -46], tag: 'none', badge: 'Across the road', slug: 'singing-tower/',
     blurb: 'A stone carillon beside the fountain. Sit on the grass and let the bells do the work.' },
 ];
 
@@ -170,6 +170,9 @@ function arrive() {
   showStop(); renderMarkers();
 }
 
+// Where the camera looks at a stop: a little way from the walker toward the attraction.
+const lookOf = (stop) => stop.look || [stop.label[0] * 0.3, stop.label[1] * 0.3];
+
 // ---- Camera ------------------------------------------------------------------
 function view() {
   const w = stage.clientWidth, h = stage.clientHeight;
@@ -181,7 +184,7 @@ function coverScale(v) {
   return Math.max(v.w / (BOUNDS.x1 - BOUNDS.x0), v.h / (BOUNDS.y1 - BOUNDS.y0));
 }
 function followScale(v) {
-  const want = v.wide ? Math.max(v.w / 900, v.h / 540) : Math.max(v.w / 440, v.usableH / 500);
+  const want = v.wide ? Math.max(v.w / 900, v.h / 540) : Math.max(v.w / 240, v.usableH / 340);
   return Math.max(want, v.w / (BOUNDS.x1 - BOUNDS.x0), v.usableH / (BOUNDS.y1 - BOUNDS.y0));
 }
 function applyCamera() {
@@ -335,11 +338,12 @@ function leaveTrail(p, moved) {
 // ---- Markers -----------------------------------------------------------------
 function renderMarkers() {
   const g = $('#markers'); g.textContent = '';
+  const mk = Math.min(1, 1.2 / followScale(view()));   // shrink labels as the map zooms in
   STOPS.forEach((stop, i) => {
     const [x, y] = NODES[stop.id], [lx, ly] = stop.label;
     const cls = ['marker', stop.id === state.at && state.mode !== 'walking' ? 'current' : '',
       state.visited.has(stop.id) ? 'visited' : ''].join(' ');
-    const m = el('g', { class: cls, transform: `translate(${x} ${y})`, role: 'button', tabindex: 0, 'aria-label': `Walk to ${stop.name}` }, g);
+    const m = el('g', { class: cls, transform: `translate(${x + lx} ${y + ly + 29}) scale(${mk}) translate(${-lx} ${-ly - 29})`, role: 'button', tabindex: 0, 'aria-label': `Walk to ${stop.name}` }, g);
     const w = stop.name.length * 7.4 + 22;
     el('line', { x1: lx, y1: ly + 12, x2: lx, y2: ly + 26 }, m);
     el('circle', { cx: lx, cy: ly + 29, r: 3.5 }, m);
@@ -385,6 +389,7 @@ function frame(now) {
   } else {
     if (state.mode === 'walking') {
       const w = state.walk, u = Math.min(1, (now - w.start) / (w.dur * 1000));
+      w.u = u;
       const eased = 0.75 * u + 0.25 * (u * u * (3 - 2 * u));   // gentle start and stop
       const d = w.path.len * eased, p = pointAt(w.path, d);
       state.phase += (d - w.lastD) / 4.4; leaveTrail(p, d - w.lastD); w.lastD = d;
@@ -396,8 +401,14 @@ function frame(now) {
     const dt = Math.min(0.25, (now - (state.last || now)) / 1000);
     const targetS = followScale(v), k = reduceMotion ? 1 : 1 - Math.exp(-dt * 2.6);
     state.cam.s += (targetS - state.cam.s) * k;
-    state.cam.x += (state.pos.x - state.cam.x) * k;
-    state.cam.y += (state.pos.y - 20 - state.cam.y) * k;
+    const here = lookOf(STOPS[state.stopIndex]);
+    let look = here;
+    if (state.mode === 'walking') {
+      const to = lookOf(STOPS[state.walk.stopIndex]), u = state.walk.u || 0;
+      look = [here[0] + (to[0] - here[0]) * u, here[1] + (to[1] - here[1]) * u];
+    }
+    state.cam.x += (state.pos.x + look[0] - state.cam.x) * k;
+    state.cam.y += (state.pos.y - 16 + look[1] - state.cam.y) * k;
   }
   state.last = now;
   if (DEBUG && params.has('view')) {
@@ -476,3 +487,5 @@ state.visited.add('welcome');
 renderMarkers();
 if (params.has('skipintro')) start();
 requestAnimationFrame(frame);
+
+addEventListener('resize', renderMarkers);
